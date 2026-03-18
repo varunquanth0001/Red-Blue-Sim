@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Red Team vs Blue Team Security Simulator multi-agent system.
+pnpm workspace monorepo using TypeScript. Red Team vs Blue Team Security Simulator multi-agent system with full cyberpunk UI, auth, and real-time simulation.
 
 ## Stack
 
@@ -16,68 +16,58 @@ pnpm workspace monorepo using TypeScript. Red Team vs Blue Team Security Simulat
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 - **Frontend**: React + Vite, Tailwind CSS, framer-motion, recharts
+- **Routing**: Wouter (lightweight React router)
+- **Auth**: localStorage-based auth (AuthProvider context)
 
-## Project: Red Team vs Blue Team Security Simulator
+## Project: SEC-SIM-OS — Red Team vs Blue Team Security Simulator
 
-### Features
+### Auth System
+- **Login/Signup page** (`/login`) — Full cyberpunk split-panel design
+  - Left panel: glitch logo, animated boot sequence terminal, system status indicators
+  - Right panel: styled form card with corner brackets, tab switcher, animated inputs
+- **AuthProvider context** (`src/context/auth-context.tsx`) — localStorage-based
+- **Route guards**: ProtectedRoute (dashboard), PublicOnlyRoute (login)
+- **User menu** in RunControls: username, clearance level, session time, logout button
+
+### Dashboard Features
 - **Multi-Agent System**: 4 agents — RedTeamAgent, BlueTeamAgent, RefereeAgent, SystemAgent
 - **State Machine**: IDLE → ATTACK → DETECT → MITIGATE → EVALUATE → COMPLETE (10 rounds)
-- **Animated Dark Cyberpunk UI** with 4 panels:
-  - Agent Matrix (active agent highlighted with glow)
-  - Execution Cycle (state machine diagram with transition history)
-  - Terminal Output (agent messages with timestamps and color-coded badges)
-  - Live Telemetry (metrics: detection rate, mitigation rate, breach rate, scores, recharts chart)
-- **Run Controls**: Start (with seed), Stop, Reset, Run Next Round, Auto-run toggle
-- **Reproducible**: Seeded RNG for deterministic results
-- **Baseline comparison**: 80% baseline breach rate shown in metrics
+- **Layout**: 3-column main grid + 5-col second row (2 heatmap + 3 metrics)
 
-### Simulation Logic
-- Located in `artifacts/api-server/src/lib/simulationEngine.ts`
-- Seeded RNG (`SeededRandom` using LCG algorithm) for reproducibility
-- 10 attack types: SQL Injection, XSS, DDoS, Phishing, Ransomware, MITM, Zero-Day, Brute Force, DNS Spoofing, Supply Chain
-- Scoring: Red gets 1/3/10 per round, Blue gets 0/3/5/10 per round based on outcomes
+### Dashboard Panels
+1. **Agent Matrix**: Active agent highlight with glow, glitch text effect on active agents
+2. **Battle Map (NetworkTopology)**: Animated SVG showing ATTACKER→FIREWALL→WEB SERVER→DATABASE with IDS/IPS, attack path animation + compact state machine below
+3. **Terminal Output**: Color-coded agent messages, timestamped, badge-labeled
+4. **Live Telemetry (MetricsDashboard)**: Stats, score comparison, score trajectory recharts chart
+5. **Attack Heatmap**: Per-attack-type success/fail bars with colored cell squares
+6. **DEFCON Indicator**: 5-level threat dial (DEFCON 5→1) based on breach rate
+7. **Server Health**: PROD-SERVER-01 HP bar depleting with breaches
+8. **Replay Controls**: Clickable round squares post-simulation to inspect per-round data
 
-### API Endpoints
-- `GET /api/simulation/state` — current state
-- `POST /api/simulation/start` — `{ seed, totalRounds }` 
-- `POST /api/simulation/stop`
-- `POST /api/simulation/reset`
-- `POST /api/simulation/next-round`
+### Visual Effects
+- **MatrixRain**: Canvas-based Japanese/hex character rain background
+- **CRT Scanlines**: Repeating gradient overlay
+- **Cyber Grid + Vignette**: Fixed background decorations
+- **BreachAlert**: Full-screen red flash + glitch text on breach events
+- **PacketVisualizer**: Animated PAYLOAD/ALERT/BLOCK badges flying across screen
+- **WinnerScreen**: Full-screen overlay with particle explosion on completion
+- **Sound Effects** (`use-sound-effects.ts`): Web Audio API synthesized tones (attack/detect/mitigate/breach/win/lose)
 
-## Structure
+### Controls
+- Start (with seed input), Stop, Reset, Step (next round), Auto-run toggle
+- Sound toggle (🔊/🔇)
+- User menu with logout
 
-```text
-artifacts-monorepo/
-├── artifacts/
-│   ├── api-server/         # Express API server
-│   │   └── src/lib/simulationEngine.ts  # Core simulation logic
-│   │   └── src/routes/simulation.ts     # Simulation REST endpoints
-│   └── security-simulator/ # React + Vite frontend
-│       └── src/
-│           ├── components/ # AgentPanel, StateMachine, InteractionLog, MetricsDashboard, RunControls
-│           ├── hooks/      # use-simulation-controller.ts
-│           └── pages/      # Dashboard.tsx
-├── lib/
-│   ├── api-spec/           # OpenAPI spec + Orval codegen config
-│   ├── api-client-react/   # Generated React Query hooks
-│   ├── api-zod/            # Generated Zod schemas from OpenAPI
-│   └── db/                 # Drizzle ORM schema + DB connection
-├── pnpm-workspace.yaml
-├── tsconfig.base.json
-├── tsconfig.json
-└── package.json
-```
+### Backend (api-server)
+- Simulation engine (`simulationEngine.ts`): seeded RNG, 10 attack types
+- REST endpoints: `/api/simulation/start|stop|reset|state|next-round`
+- OpenAPI spec: `lib/api-spec/openapi.yaml`
+- Codegen via Orval → `lib/api-client-react/`
 
-## TypeScript & Composite Projects
+### Fonts & Colors
+- Chakra Petch (UI), Share Tech Mono (terminal/code)
+- bg: #030508, green: #00ff66, red: #ff003c, blue: #00f0ff, yellow: #ffe600
 
-Every package extends `tsconfig.base.json` which sets `composite: true`.
-
-- **Always typecheck from the root** — run `pnpm run typecheck`
-- **`emitDeclarationOnly`** — only emit `.d.ts` files during typecheck
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array
-
-## Root Scripts
-
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API client + Zod schemas
+## Ports
+- Frontend (security-simulator): port from $PORT env, proxied at `/`
+- API server: port 8080, proxied at `/api`

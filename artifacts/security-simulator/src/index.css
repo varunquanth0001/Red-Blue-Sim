@@ -89,6 +89,14 @@
     @apply border border-cyber-border bg-cyber-panel/80 backdrop-blur-md;
   }
 
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   /* CRT scanlines */
   .scanlines {
     background: repeating-linear-gradient(
