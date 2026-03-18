@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Red Team vs Blue Team Security Simulator"
+version = "1.0.0"
+id = "artifacts/security-simulator"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 21249
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/security-simulator run dev"
+
+[services.env]
+PORT = "21249"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/security-simulator", "run", "build"]
+publicDir = "artifacts/security-simulator/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

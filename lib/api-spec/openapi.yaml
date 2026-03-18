@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Red Team vs Blue Team Security Simulator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: simulation
+    description: Security simulation operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /simulation/start:
+    post:
+      operationId: startSimulation
+      tags: [simulation]
+      summary: Start a new simulation run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSimulationRequest"
+      responses:
+        "200":
+          description: Simulation started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationState"
+
+  /simulation/stop:
+    post:
+      operationId: stopSimulation
+      tags: [simulation]
+      summary: Stop the current simulation
+      responses:
+        "200":
+          description: Simulation stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationState"
+
+  /simulation/reset:
+    post:
+      operationId: resetSimulation
+      tags: [simulation]
+      summary: Reset the simulation
+      responses:
+        "200":
+          description: Simulation reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationState"
+
+  /simulation/state:
+    get:
+      operationId: getSimulationState
+      tags: [simulation]
+      summary: Get current simulation state
+      responses:
+        "200":
+          description: Current state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationState"
+
+  /simulation/next-round:
+    post:
+      operationId: runNextRound
+      tags: [simulation]
+      summary: Run the next round of the simulation
+      responses:
+        "200":
+          description: Round completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationState"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +107,217 @@ components:
       required:
         - status
 
+    StartSimulationRequest:
+      type: object
+      properties:
+        seed:
+          type: integer
+          description: Random seed for reproducibility
+        totalRounds:
+          type: integer
+          default: 10
+      required:
+        - seed
+
+    AgentMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        agentId:
+          type: string
+        agentName:
+          type: string
+        agentType:
+          type: string
+          enum: [red_team, blue_team, referee]
+        timestamp:
+          type: string
+        message:
+          type: string
+        round:
+          type: integer
+        eventType:
+          type: string
+          enum: [attack, detect, mitigate, evaluate, system]
+        severity:
+          type: string
+          enum: [info, warning, critical, success]
+        payload:
+          type: object
+          additionalProperties: true
+      required:
+        - id
+        - agentId
+        - agentName
+        - agentType
+        - timestamp
+        - message
+        - round
+        - eventType
+        - severity
+
+    StateTransition:
+      type: object
+      properties:
+        from:
+          type: string
+        to:
+          type: string
+        timestamp:
+          type: string
+        round:
+          type: integer
+        trigger:
+          type: string
+      required:
+        - from
+        - to
+        - timestamp
+        - round
+        - trigger
+
+    RoundResult:
+      type: object
+      properties:
+        round:
+          type: integer
+        attackType:
+          type: string
+        attackSuccess:
+          type: boolean
+        detected:
+          type: boolean
+        mitigated:
+          type: boolean
+        detectionLatencyMs:
+          type: integer
+        breachScore:
+          type: number
+        redTeamScore:
+          type: number
+        blueTeamScore:
+          type: number
+      required:
+        - round
+        - attackType
+        - attackSuccess
+        - detected
+        - mitigated
+        - detectionLatencyMs
+        - breachScore
+        - redTeamScore
+        - blueTeamScore
+
+    SimulationMetrics:
+      type: object
+      properties:
+        totalRounds:
+          type: integer
+        completedRounds:
+          type: integer
+        totalAttacks:
+          type: integer
+        successfulAttacks:
+          type: integer
+        detectedAttacks:
+          type: integer
+        mitigatedAttacks:
+          type: integer
+        avgDetectionLatencyMs:
+          type: number
+        totalBreachScore:
+          type: number
+        redTeamScore:
+          type: number
+        blueTeamScore:
+          type: number
+        detectionRate:
+          type: number
+        mitigationRate:
+          type: number
+        breachRate:
+          type: number
+        baselineBreachRate:
+          type: number
+      required:
+        - totalRounds
+        - completedRounds
+        - totalAttacks
+        - successfulAttacks
+        - detectedAttacks
+        - mitigatedAttacks
+        - avgDetectionLatencyMs
+        - totalBreachScore
+        - redTeamScore
+        - blueTeamScore
+        - detectionRate
+        - mitigationRate
+        - breachRate
+        - baselineBreachRate
+
+    SimulationState:
+      type: object
+      properties:
+        runId:
+          type: string
+        status:
+          type: string
+          enum: [idle, running, paused, completed, stopped]
+        currentState:
+          type: string
+          enum: [IDLE, ATTACK, DETECT, MITIGATE, EVALUATE, COMPLETE]
+        currentRound:
+          type: integer
+        seed:
+          type: integer
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentInfo"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentMessage"
+        stateTransitions:
+          type: array
+          items:
+            $ref: "#/components/schemas/StateTransition"
+        roundResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoundResult"
+        metrics:
+          $ref: "#/components/schemas/SimulationMetrics"
+      required:
+        - runId
+        - status
+        - currentState
+        - currentRound
+        - seed
+        - agents
+        - messages
+        - stateTransitions
+        - roundResults
+        - metrics
+
+    AgentInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [red_team, blue_team, referee]
+        isActive:
+          type: boolean
+        description:
+          type: string
+      required:
+        - id
+        - name
+        - type
+        - isActive
+        - description

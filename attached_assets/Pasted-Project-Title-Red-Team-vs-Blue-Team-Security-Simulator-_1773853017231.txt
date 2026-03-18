@@ -1,0 +1,63 @@
+Project Title  Red Team vs Blue Team Security Simulator
+
+Objective: 
+
+Simulate adversarial attack-defense cycles in a controlled mock system.
+Expected System Behavior: Multi-round attack → detect → mitigate loop with scoring.
+Demo: Run 10 attack rounds; show logs, detection latency, breach score.
+Technical Requirements: State machine environment, referee agent, structured event logs.
+
+guidelines:-[
+Multi-Agent Systems Project Handbook  
+Objective 
+Build a working multi-agent system within 2 weeks that demonstrates clear role separation, state 
+management, measurable outcomes, and visible orchestration. 
+Non-Negotiable Requirements 
+1. Multi-Agent Architecture 
+● Minimum 3 agents (excluding evaluator/referee) 
+● Clear role separation 
+● Structured JSON message passing 
+● No single "god agent" 
+2. Mandatory State Machine 
+● Explicit system states 
+● Logged state transitions 
+● Deterministic logic where possible 
+● UI must show current state + transition history 
+3. UI Requirements (Compulsory) 
+Your UI must include: 
+● Agent panel (active agent highlighted) 
+● State panel (current state + transitions) 
+● Interaction panel (agent messages with timestamps) 
+● Metrics dashboard (quantitative outputs) 
+● Run controls (Start / Stop / Reset / Seed) 
+4. Observability & Logging 
+● Log every agent invocation 
+● Log inputs/outputs 
+● Assign Run ID 
+● Ability to replay run (recommended) 
+5. Evaluation Requirements 
+● Minimum 3 quantitative metrics 
+● Minimum 10 test scenarios 
+● Baseline comparison (single-agent or naive baseline preferred) 
+● Results reproducible with fixed seed 
+Engineering Constraints 
+● No paid APIs (except provided LLM key) 
+● Use synthetic or free datasets 
+● Keep datasets small (100–1000 records max) 
+● Local execution only 
+What Will Fail the Project 
+● Looks like a chatbot instead of a system 
+● No visible state machine 
+● No structured agent protocol 
+● No quantitative metrics 
+● No reproducibility 
+Deliverables 
+1. Architecture document 
+2. Agent interaction diagram 
+3. Working demo with UI 
+4. Source code repository 
+5. Evaluation report with metrics
+]
+
+yeh project banao aur iska frontend animated banana bhai
+abhi start kardo banana

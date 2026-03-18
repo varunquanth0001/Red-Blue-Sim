@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "For fluid state transitions, agent glowing, and animated log entries"
+  "recharts": "For the metrics dashboard score comparison charts"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "date-fns": "For formatting timestamps in the interaction log"
+  "@radix-ui/react-scroll-area": "For stylized scrollable interaction logs"
+  "@radix-ui/react-switch": "For the auto-run toggle switch"
+  "@radix-ui/react-slot": "For Radix UI component composition"
+
+images:
+  - path: "artifacts/security-simulator/public/images/cyber-grid.png"
+    description: "Dark, moody cyberpunk hex grid background, subtle neon blue and purple accents, very dark and abstract, tech interface background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Assumes standard React Query wrapper is present in App.tsx
+  - Orval generated hooks are imported from @workspace/api-client-react
