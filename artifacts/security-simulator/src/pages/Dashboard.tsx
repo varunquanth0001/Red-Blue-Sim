@@ -4,6 +4,9 @@ import { AgentPanel } from "@/components/AgentPanel";
 import { StateMachine } from "@/components/StateMachine";
 import { InteractionLog } from "@/components/InteractionLog";
 import { MetricsDashboard } from "@/components/MetricsDashboard";
+import { MatrixRain } from "@/components/MatrixRain";
+import { BreachAlert } from "@/components/BreachAlert";
+import { PacketVisualizer } from "@/components/PacketVisualizer";
 import { ShieldAlert } from "lucide-react";
 
 export default function Dashboard() {
@@ -31,19 +34,41 @@ export default function Dashboard() {
     );
   }
 
+  const isRunning = state?.status === "running";
+
   return (
     <div className="min-h-screen bg-cyber-bg relative p-4 md:p-6 text-cyber-text">
-      {/* Generated Background Image Overlay */}
-      <div 
-        className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none mix-blend-screen"
+      {/* Matrix rain background */}
+      <MatrixRain />
+
+      {/* CRT scanlines overlay */}
+      <div className="scanlines fixed inset-0 pointer-events-none z-10" />
+
+      {/* Packet animation layer */}
+      <PacketVisualizer state={state} />
+
+      {/* BREACH full-screen alert */}
+      <BreachAlert state={state} />
+
+      {/* Vignette edges */}
+      <div
+        className="fixed inset-0 pointer-events-none z-10"
         style={{
-          backgroundImage: `url(${import.meta.env.BASE_URL}images/cyber-grid.png)`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center'
+          background: "radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%)",
         }}
       />
-      
-      <div className="max-w-[1600px] mx-auto relative z-10 flex flex-col h-full gap-4">
+
+      {/* Subtle grid overlay */}
+      <div
+        className="fixed inset-0 pointer-events-none z-10 opacity-[0.03]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(0,255,102,1) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,102,1) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
+        }}
+      />
+
+      <div className="max-w-[1600px] mx-auto relative z-20 flex flex-col h-full gap-4">
         
         {/* Top Controls */}
         <RunControls 
@@ -60,22 +85,18 @@ export default function Dashboard() {
         {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
           
-          {/* Top Left: Agents */}
           <div className="min-h-[300px]">
             <AgentPanel state={state} />
           </div>
 
-          {/* Top Right: State Machine */}
           <div className="min-h-[300px]">
             <StateMachine state={state} />
           </div>
 
-          {/* Bottom Left: Terminal Log */}
           <div>
             <InteractionLog state={state} />
           </div>
 
-          {/* Bottom Right: Metrics */}
           <div>
             <MetricsDashboard state={state} />
           </div>
@@ -84,7 +105,9 @@ export default function Dashboard() {
 
         {/* Footer */}
         <div className="mt-4 text-center font-mono text-[10px] text-cyber-text-muted flex justify-between px-4 border-t border-cyber-border pt-4">
-          <span>STATUS: {state?.status.toUpperCase() || 'OFFLINE'}</span>
+          <span className={isRunning ? "text-cyber-green animate-pulse" : ""}>
+            STATUS: {state?.status?.toUpperCase() || "OFFLINE"}
+          </span>
           <span>SEC-SIM-OS // BUILD 0.1.0 // AUTHORIZED PERSONNEL ONLY</span>
           <span className="flex items-center">
             UPLINK: <div className="ml-2 w-2 h-2 rounded-full bg-cyber-green animate-pulse shadow-[0_0_5px_#00ff66]" />

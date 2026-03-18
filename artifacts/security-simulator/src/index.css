@@ -88,4 +88,63 @@
   .panel-border {
     @apply border border-cyber-border bg-cyber-panel/80 backdrop-blur-md;
   }
+
+  /* CRT scanlines */
+  .scanlines {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 3px,
+      rgba(0, 0, 0, 0.18) 3px,
+      rgba(0, 0, 0, 0.18) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* Glitch text */
+  .glitch-text {
+    position: relative;
+    animation: glitch-main 3s steps(1) infinite;
+  }
+  .glitch-text::before,
+  .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 30%, 100% 30%, 100% 55%, 0 55%);
+  }
+  .glitch-text::before {
+    color: #00f0ff;
+    left: -2px;
+    animation: glitch-before 3s steps(1) infinite;
+  }
+  .glitch-text::after {
+    color: #ff003c;
+    left: 2px;
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    animation: glitch-after 3s steps(1) infinite;
+  }
+}
+
+@keyframes glitch-main {
+  0%, 85%, 100% { transform: none; }
+  86% { transform: skewX(-3deg); }
+  88% { transform: skewX(3deg); }
+  90% { transform: none; }
+}
+@keyframes glitch-before {
+  0%, 85%, 100% { transform: none; opacity: 0; }
+  86% { transform: translateX(-4px); opacity: 1; }
+  90% { transform: translateX(0); opacity: 0; }
+}
+@keyframes glitch-after {
+  0%, 87%, 100% { transform: none; opacity: 0; }
+  88% { transform: translateX(4px); opacity: 1; }
+  91% { transform: translateX(0); opacity: 0; }
+}
+
+/* Pulse ring for active glow */
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.4); opacity: 0; }
 }

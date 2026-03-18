@@ -81,7 +81,7 @@ export function AgentPanel({ state }: { state?: SimulationState }) {
                 </Badge>
               </div>
               
-              <div className="font-sans text-white text-sm font-semibold mb-1 z-10">
+              <div className={`font-sans text-white text-sm font-semibold mb-1 z-10 ${isActive ? "glitch-text" : ""}`} data-text={agent.name}>
                 {agent.name}
               </div>
               <div className="text-xs text-cyber-text-muted font-mono leading-tight z-10">
