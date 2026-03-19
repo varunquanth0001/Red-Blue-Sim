@@ -4,16 +4,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/context/auth-context";
 import { MatrixRain } from "@/components/MatrixRain";
 import { GlitchTitle, CyberInput, BootSequence } from "@/components/auth/AuthShared";
-import { Shield, Terminal, AlertTriangle, CheckCircle, User, Lock } from "lucide-react";
+import { Shield, Terminal, AlertTriangle, CheckCircle, Mail, Lock } from "lucide-react";
 
 const LOGIN_BOOT_LINES = [
   { text: "[SYS] Booting SEC-SIM-OS v1.0.0...", color: "#00ff66", delay: 0 },
-  { text: "[SYS] Loading threat intelligence database...", color: "#00f0ff", delay: 400, suffix: " OK", suffixColor: "#00ff66" },
-  { text: "[SYS] Initializing Red Team simulation engine...", color: "#00f0ff", delay: 900, suffix: " OK", suffixColor: "#00ff66" },
-  { text: "[SYS] Blue Team defense grid...", color: "#00f0ff", delay: 1400, suffix: " ONLINE", suffixColor: "#00ff66" },
-  { text: "[SYS] Multi-agent coordination layer...", color: "#00f0ff", delay: 1900, suffix: " READY", suffixColor: "#00ff66" },
-  { text: "[SYS] Intrusion detection system...", color: "#00f0ff", delay: 2400, suffix: " ARMED", suffixColor: "#ffe600" },
-  { text: "[SYS] Network topology module...", color: "#00f0ff", delay: 2900, suffix: " LOADED", suffixColor: "#00ff66" },
+  { text: "[SYS] Connecting to Firebase Auth...", color: "#00f0ff", delay: 400, suffix: " OK", suffixColor: "#00ff66" },
+  { text: "[SYS] Loading threat intelligence database...", color: "#00f0ff", delay: 900, suffix: " OK", suffixColor: "#00ff66" },
+  { text: "[SYS] Initializing Red Team simulation engine...", color: "#00f0ff", delay: 1400, suffix: " OK", suffixColor: "#00ff66" },
+  { text: "[SYS] Blue Team defense grid...", color: "#00f0ff", delay: 1900, suffix: " ONLINE", suffixColor: "#00ff66" },
+  { text: "[SYS] Multi-agent coordination layer...", color: "#00f0ff", delay: 2400, suffix: " READY", suffixColor: "#00ff66" },
+  { text: "[SYS] Intrusion detection system...", color: "#00f0ff", delay: 2900, suffix: " ARMED", suffixColor: "#ffe600" },
   { text: "──────────────────────────────────────────", color: "#1a2235", delay: 3300 },
   { text: "[WARN] UNAUTHORIZED ACCESS DETECTED", color: "#ff003c", delay: 3600 },
   { text: "[WARN] Identity verification required", color: "#ff8800", delay: 4000 },
@@ -21,7 +21,7 @@ const LOGIN_BOOT_LINES = [
 ];
 
 export default function Login() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
@@ -35,9 +35,8 @@ export default function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 900));
     try {
-      login(username, password);
+      await login(email, password);
       setSuccess(true);
       let p = 0;
       const t = setInterval(() => {
@@ -66,15 +65,13 @@ export default function Login() {
             <GlitchTitle text="SEC-SIM-OS" />
           </div>
           <div className="font-mono text-[10px] text-cyber-text-muted tracking-[0.3em] ml-11 mb-8">
-            v1.0.0 // CLASSIFIED // IDENTITY VERIFICATION MODULE
+            v1.0.0 // FIREBASE AUTH // IDENTITY VERIFICATION MODULE
           </div>
-
           <div className="flex items-center space-x-3 mb-5">
             <div className="flex-1 h-px bg-cyber-border" />
             <span className="font-mono text-[9px] text-cyber-text-muted tracking-[0.2em]">SYSTEM INITIALIZATION</span>
             <div className="flex-1 h-px bg-cyber-border" />
           </div>
-
           <BootSequence lines={LOGIN_BOOT_LINES} />
         </div>
 
@@ -85,7 +82,8 @@ export default function Login() {
             <div className="flex-1 h-px bg-cyber-border" />
           </div>
           {[
-            { label: "THREAT INTELLIGENCE DB", value: "ONLINE", color: "#00ff66" },
+            { label: "FIREBASE AUTH", value: "CONNECTED", color: "#00ff66" },
+            { label: "FIRESTORE DATABASE", value: "ONLINE", color: "#00ff66" },
             { label: "RED TEAM ENGINE", value: "ARMED", color: "#ff003c" },
             { label: "BLUE TEAM DEFENSE", value: "ACTIVE", color: "#00f0ff" },
             { label: "SIMULATION CORE", value: "READY", color: "#ffe600" },
@@ -106,12 +104,11 @@ export default function Login() {
         </div>
       </div>
 
-      {/* RIGHT PANEL — login form */}
+      {/* RIGHT PANEL */}
       <div className="flex-1 flex items-center justify-center p-6 relative z-20">
         <motion.div className="w-full max-w-sm"
           initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
 
-          {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
             <div className="flex items-center justify-center space-x-3 mb-2">
               <Shield className="w-7 h-7 text-cyber-green" />
@@ -119,10 +116,8 @@ export default function Login() {
             </div>
           </div>
 
-          {/* Card */}
           <div className="relative border border-cyber-border bg-cyber-panel p-8"
             style={{ boxShadow: "0 0 50px rgba(0,255,102,0.07), 0 0 100px rgba(0,0,0,0.6)" }}>
-            {/* Corner brackets */}
             {[["top-0 left-0","border-t-2 border-l-2"],["top-0 right-0","border-t-2 border-r-2"],
               ["bottom-0 left-0","border-b-2 border-l-2"],["bottom-0 right-0","border-b-2 border-r-2"]].map(([pos,border]) => (
               <div key={pos} className={`absolute ${pos} w-5 h-5 border-cyber-green ${border} -m-px`} />
@@ -131,21 +126,17 @@ export default function Login() {
             <div className="text-center mb-7">
               <div className="flex items-center justify-center space-x-2 mb-1">
                 <Terminal className="w-4 h-4 text-cyber-green" />
-                <h2 className="font-mono text-sm font-bold tracking-[0.25em] text-cyber-green uppercase">
-                  Operator Login
-                </h2>
+                <h2 className="font-mono text-sm font-bold tracking-[0.25em] text-cyber-green uppercase">Operator Login</h2>
               </div>
-              <p className="font-mono text-[10px] text-cyber-text-muted tracking-widest">
-                CLEARANCE LEVEL 5 REQUIRED
-              </p>
+              <p className="font-mono text-[10px] text-cyber-text-muted tracking-widest">FIREBASE AUTH // CLEARANCE LEVEL 5</p>
             </div>
 
             <AnimatePresence mode="wait">
               {!success ? (
                 <motion.form key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   onSubmit={handleSubmit} className="space-y-4">
-                  <CyberInput type="text" placeholder="OPERATOR_ID" value={username}
-                    onChange={setUsername} icon={User} accentColor="#00ff66" />
+                  <CyberInput type="email" placeholder="OPERATOR EMAIL" value={email}
+                    onChange={setEmail} icon={Mail} accentColor="#00ff66" />
                   <CyberInput type="password" placeholder="CLEARANCE_CODE" value={password}
                     onChange={setPassword} icon={Lock} showToggle onToggle={() => setShowPw(!showPw)}
                     visible={showPw} accentColor="#00ff66" />
@@ -163,14 +154,14 @@ export default function Login() {
                   </AnimatePresence>
 
                   <motion.button type="submit" disabled={loading}
-                    className="w-full py-3 font-mono text-sm font-bold tracking-[0.25em] uppercase transition-all duration-200"
+                    className="w-full py-3 font-mono text-sm font-bold tracking-[0.25em] uppercase"
                     style={{ border: "1px solid #00ff66", color: loading ? "#00ff6688" : "#00ff66",
                       backgroundColor: "transparent", boxShadow: "0 0 20px rgba(0,255,102,0.12)" }}
                     whileHover={{ boxShadow: "0 0 30px rgba(0,255,102,0.3)", backgroundColor: "rgba(0,255,102,0.07)" }}
                     whileTap={{ scale: 0.98 }}>
                     {loading ? (
                       <motion.span animate={{ opacity: [1,0.3,1] }} transition={{ duration: 0.6, repeat: Infinity }}>
-                        AUTHENTICATING...
+                        AUTHENTICATING VIA FIREBASE...
                       </motion.span>
                     ) : "▶ AUTHENTICATE"}
                   </motion.button>
@@ -192,7 +183,7 @@ export default function Login() {
                   </motion.div>
                   <div>
                     <div className="font-mono text-cyber-green font-bold tracking-widest text-lg mb-1">IDENTITY CONFIRMED</div>
-                    <div className="font-mono text-[10px] text-cyber-text-muted tracking-[0.3em]">CLEARANCE GRANTED — LOADING DASHBOARD</div>
+                    <div className="font-mono text-[10px] text-cyber-text-muted tracking-[0.3em]">FIREBASE AUTH // CLEARANCE GRANTED</div>
                   </div>
                   <div className="space-y-1">
                     <div className="h-2 bg-cyber-bg border border-cyber-border overflow-hidden">
@@ -206,7 +197,7 @@ export default function Login() {
           </div>
 
           <div className="text-center mt-4 font-mono text-[9px] text-cyber-text-muted tracking-widest">
-            SEC-SIM-OS // ALL SESSIONS MONITORED // v1.0.0
+            SEC-SIM-OS // POWERED BY FIREBASE // v1.0.0
           </div>
         </motion.div>
       </div>

@@ -32,8 +32,8 @@ export function RunControls({
   const isRunning = state?.status === "running";
   const isCompleted = state?.status === "completed";
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate("/login");
   };
 
