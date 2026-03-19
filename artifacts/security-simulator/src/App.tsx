@@ -1,10 +1,11 @@
-import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/auth-context";
 import Dashboard from "@/pages/Dashboard";
 import Login from "@/pages/Login";
+import Signup from "@/pages/Signup";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -33,6 +34,9 @@ function Router() {
     <Switch>
       <Route path="/login">
         <PublicOnlyRoute component={Login} />
+      </Route>
+      <Route path="/signup">
+        <PublicOnlyRoute component={Signup} />
       </Route>
       <Route path="/">
         <ProtectedRoute component={Dashboard} />
